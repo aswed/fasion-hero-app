@@ -1,4 +1,15 @@
-export type { Seller } from "./seller";
+export type {
+  GrowthPlan,
+  Seller,
+  SellerStorefront,
+  SellerStorefrontOverride,
+} from "./seller";
+export type {
+  SellerAnalyticsPoint,
+  SellerAnalyticsSummary,
+  SellerGrowthReport,
+  SellerTopProductPerformance,
+} from "./seller-analytics";
 
 export interface ProductColor {
   name: string;

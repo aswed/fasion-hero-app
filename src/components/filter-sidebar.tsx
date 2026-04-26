@@ -1,8 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { ShoeType, ShoeMaterial } from "@/types";
 import { getAllSellers } from "@/data/sellers";
+import { StoreBadge, getSellerBadgeKinds } from "./store/store-badge";
 
 type GenderFilter = "all" | "men" | "women";
 type PriceRange = "all" | "under-100" | "100-130" | "over-130";
@@ -84,11 +86,11 @@ function Checkbox({
   onChange,
 }: {
   checked: boolean;
-  label: string;
+  label: ReactNode;
   onChange: () => void;
 }) {
   return (
-    <label className="flex items-center gap-2.5 py-1 cursor-pointer group">
+    <label className="flex items-center gap-2.5 py-1 cursor-pointer group" onClick={onChange}>
       <span
         className={cn(
           "w-4 h-4 rounded-sm border flex items-center justify-center transition-colors flex-shrink-0",
@@ -109,7 +111,7 @@ function Checkbox({
           </svg>
         )}
       </span>
-      <span className="text-[13px] text-charcoal/80 group-hover:text-charcoal transition-colors">
+      <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-charcoal/80 group-hover:text-charcoal transition-colors">
         {label}
       </span>
     </label>
@@ -271,7 +273,14 @@ export function FilterSidebar({
             <Checkbox
               key={seller.slug}
               checked={sellerSlugs.includes(seller.slug)}
-              label={seller.name}
+              label={(
+                <>
+                  <span>{seller.name}</span>
+                  {getSellerBadgeKinds(seller).map((badge) => (
+                    <StoreBadge key={badge} kind={badge} />
+                  ))}
+                </>
+              )}
               onChange={() => toggleSeller(seller.slug)}
             />
           ))}

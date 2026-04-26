@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 import { FilterSidebar, type GenderFilter, type PriceRange } from "@/components/filter-sidebar";
 import { ProductCard } from "@/components/product-card";
 import { ChevronDownIcon, CloseIcon } from "@/components/icons";
 import type { Product, ShoeType, ShoeMaterial } from "@/types";
 import { getSeller } from "@/data/sellers";
+import { useFollowedStores } from "@/components/followed-stores-provider";
+import { FollowStoreButton } from "@/components/store/follow-store-button";
+import { StoreBadge, getSellerBadgeKinds } from "@/components/store/store-badge";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "newest";
 
@@ -19,21 +23,26 @@ const sortLabels: Record<SortOption, string> = {
 interface CollectionViewProps {
   products: Product[];
   collectionName: string;
-  initialSellerSlug?: string;
 }
 
-export function CollectionView({ products, collectionName, initialSellerSlug }: CollectionViewProps) {
+export function CollectionView({ products, collectionName }: CollectionViewProps) {
   const [gender, setGender] = useState<GenderFilter>("all");
   const [sort, setSort] = useState<SortOption>("featured");
   const [priceRange, setPriceRange] = useState<PriceRange>("all");
   const [shoeTypes, setShoeTypes] = useState<ShoeType[]>([]);
   const [materials, setMaterials] = useState<ShoeMaterial[]>([]);
   const [sizes, setSizes] = useState<number[]>([]);
-  const [sellerSlugs, setSellerSlugs] = useState<string[]>(
-    initialSellerSlug ? [initialSellerSlug] : []
-  );
+  const [sellerSlugs, setSellerSlugs] = useState<string[]>([]);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const { getFollowerCount } = useFollowedStores();
+
+  useEffect(() => {
+    const sellerSlug = new URLSearchParams(window.location.search).get("seller");
+    if (sellerSlug) {
+      setSellerSlugs([sellerSlug]);
+    }
+  }, []);
 
   const filtered = useMemo(() => {
     let result = products;
@@ -216,21 +225,37 @@ export function CollectionView({ products, collectionName, initialSellerSlug }: 
             const activeSeller = getSeller(sellerSlugs[0]);
             if (!activeSeller) return null;
             const sellerProductCount = products.filter((p) => p.sellerId === activeSeller.id).length;
+            const sellerBadges = getSellerBadgeKinds(activeSeller);
             return (
-              <div className="mb-6 p-4 bg-cream-light rounded-lg flex items-center justify-between">
+              <div className="mb-6 p-4 bg-cream-light rounded-lg flex items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-sm font-medium text-charcoal">{activeSeller.name}</h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-medium text-charcoal">{activeSeller.name}</h3>
+                    {sellerBadges.map((badge) => (
+                      <StoreBadge key={badge} kind={badge} />
+                    ))}
+                  </div>
                   <p className="text-[11px] text-warm-gray mt-0.5">
                     {sellerProductCount} products · Joined {activeSeller.joinedYear}
                     {activeSeller.rating > 0 && ` · ${activeSeller.rating} rating`}
+                    {` · ${new Intl.NumberFormat("en-US").format(getFollowerCount(activeSeller.slug, activeSeller.followersCount))} followers`}
                   </p>
                 </div>
-                <button
-                  onClick={() => setSellerSlugs([])}
-                  className="text-[11px] text-warm-gray underline hover:text-charcoal transition-colors"
-                >
-                  View all sellers
-                </button>
+                <div className="flex items-center gap-4">
+                  <FollowStoreButton seller={activeSeller} variant="ghost" />
+                  <Link
+                    href={`/shops/${activeSeller.slug}`}
+                    className="text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal underline underline-offset-4"
+                  >
+                    Visit storefront
+                  </Link>
+                  <button
+                    onClick={() => setSellerSlugs([])}
+                    className="text-[11px] text-warm-gray underline hover:text-charcoal transition-colors"
+                  >
+                    View all sellers
+                  </button>
+                </div>
               </div>
             );
           })()}

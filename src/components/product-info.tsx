@@ -9,6 +9,9 @@ import { SizeSelector } from "@/components/size-selector";
 import { useCart } from "@/components/cart-provider";
 import { WishlistButton } from "@/components/wishlist-button";
 import { getSellerById } from "@/data/sellers";
+import { useFollowedStores } from "@/components/followed-stores-provider";
+import { FollowStoreButton } from "./store/follow-store-button";
+import { StoreBadge, getSellerBadgeKinds } from "./store/store-badge";
 
 interface ProductInfoProps {
   product: Product;
@@ -62,6 +65,8 @@ export function ProductInfo({ product }: ProductInfoProps) {
 
   const stock = useMemo(() => getStockInfo(product.id), [product.id]);
   const seller = getSellerById(product.sellerId);
+  const sellerBadges = seller ? getSellerBadgeKinds(seller) : [];
+  const { getFollowerCount } = useFollowedStores();
   const deliveryDate = useMemo(() => getEstimatedDelivery(), []);
 
   const collectionName = product.category === "men"
@@ -106,17 +111,28 @@ export function ProductInfo({ product }: ProductInfoProps) {
         </div>
         <StarRating rating={product.rating} count={product.reviewCount} />
         {seller && (
-          <Link
-            href={`/collections/all?seller=${seller.slug}`}
-            className="text-[12px] text-warm-gray hover:text-charcoal transition-colors mt-1 inline-block"
-          >
-            Sold by <span className="underline">{seller.name}</span>
-            {seller.rating >= 4.5 && (
-              <span className="inline-block ml-1 text-[9px] bg-charcoal/10 text-charcoal/70 px-1 py-0.5 rounded uppercase tracking-wide no-underline">
-                Pro
-              </span>
-            )}
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-1">
+            <Link
+              href={`/shops/${seller.slug}`}
+              className="text-[12px] text-warm-gray hover:text-charcoal transition-colors inline-block"
+            >
+              Sold by <span className="underline">{seller.name}</span>
+            </Link>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {sellerBadges.map((badge) => (
+                <StoreBadge key={badge} kind={badge} />
+              ))}
+            </div>
+            <Link
+              href={`/shops/${seller.slug}`}
+              className="text-[11px] font-medium uppercase tracking-[0.14em] text-charcoal underline underline-offset-4"
+            >
+              Visit store
+            </Link>
+            <span className="text-[11px] text-warm-gray">
+              {new Intl.NumberFormat("en-US").format(getFollowerCount(seller.slug, seller.followersCount))} followers
+            </span>
+          </div>
         )}
       </div>
 
@@ -171,6 +187,10 @@ export function ProductInfo({ product }: ProductInfoProps) {
       >
         {selectedSize ? "ADD TO CART - " + product.price + " zl" : "SELECT A SIZE"}
       </button>
+
+      {seller && (
+        <FollowStoreButton seller={seller} variant="ghost" className="w-full" />
+      )}
 
       {/* Shipping info */}
       <div className="flex flex-col gap-2 pt-2 border-t border-border">

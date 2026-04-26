@@ -7,6 +7,7 @@ import type { Product } from "@/types";
 import { WishlistButton } from "./wishlist-button";
 import { useQuickView } from "./quick-view-provider";
 import { getSellerById } from "@/data/sellers";
+import { StoreBadge, getSellerBadgeKinds } from "./store/store-badge";
 
 interface ProductCardProps {
   product: Product;
@@ -38,6 +39,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
   const imageSrc = firstColor.image;
   const showImage = hasRealImage(imageSrc);
+  const sellerBadges = seller ? getSellerBadgeKinds(seller) : [];
 
   return (
     <div className={cn("group", className)}>
@@ -104,28 +106,28 @@ export function ProductCard({ product, className }: ProductCardProps) {
         </div>
       </div>
 
-      <Link href={`/products/${product.slug}`} className="block">
-        {/* Product info */}
-        <div>
+      <div>
+        <Link href={`/products/${product.slug}`} className="block">
           <h3 className="text-[12px] font-medium uppercase tracking-[0.5px] mb-0.5">
             {product.name}
           </h3>
           <p className="text-[12px] text-warm-gray mb-0.5">{firstColor?.name}</p>
-          {seller && (
-            <p className="text-[11px] text-warm-gray/70 mb-1">
-              Sold by{" "}
-              <span className="text-charcoal/60 hover:text-charcoal transition-colors">
-                {seller.name}
-              </span>
-              {seller.rating >= 4.5 && (
-                <span className="inline-block ml-1 text-[9px] bg-charcoal/10 text-charcoal/70 px-1 py-0.5 rounded uppercase tracking-wide">
-                  Pro
-                </span>
-              )}
-            </p>
-          )}
-        </div>
-      </Link>
+        </Link>
+        {seller && (
+          <Link
+            href={`/shops/${seller.slug}`}
+            className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-warm-gray/70 mb-1 hover:text-charcoal transition-colors"
+          >
+            <span>Sold by</span>
+            <span className="text-charcoal/60 underline underline-offset-2">
+              {seller.name}
+            </span>
+            {sellerBadges.map((badge) => (
+              <StoreBadge key={badge} kind={badge} className="pointer-events-none" />
+            ))}
+          </Link>
+        )}
+      </div>
 
       {/* Color swatches */}
       <div className="flex gap-1.5 mb-1.5">

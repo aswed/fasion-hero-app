@@ -7,6 +7,8 @@ import { CartProvider, useCart } from "./cart-provider";
 import { WishlistProvider, useWishlist } from "./wishlist-provider";
 import { QuickViewProvider } from "./quick-view-provider";
 import { AuthProvider } from "./auth-provider";
+import { FollowedStoresProvider } from "./followed-stores-provider";
+import { SellerPromoToolsProvider } from "./store/seller-promo-tools-provider";
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const { openCart, itemCount } = useCart();
@@ -27,9 +29,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <AuthProvider>
       <CartProvider>
         <WishlistProvider>
-          <QuickViewProvider>
-            <ShellInner>{children}</ShellInner>
-          </QuickViewProvider>
+          <FollowedStoresProvider>
+            <SellerPromoToolsProvider>
+              <QuickViewProvider>
+                <ShellInner>{children}</ShellInner>
+              </QuickViewProvider>
+            </SellerPromoToolsProvider>
+          </FollowedStoresProvider>
         </WishlistProvider>
       </CartProvider>
     </AuthProvider>
