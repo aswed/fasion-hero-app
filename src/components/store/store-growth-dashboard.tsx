@@ -1,11 +1,15 @@
 "use client";
 
+import { ArrowDown, Eye } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Seller, SellerAnalyticsPoint, SellerGrowthReport } from "@/types";
 import { getProductsBySeller } from "@/data/products";
+import { SKU_DECISION_VIEW_OFFER, isSkuDecisionViewEligibleSeller } from "@/data/sku-decision-view";
+import { trackSkuDecisionEvent } from "@/lib/sku-decision-events";
 import { StoreBadge, getSellerBadgeKinds } from "./store-badge";
 import { StorePromoTools } from "./store-promo-tools";
+import { SkuDecisionViewFakeDoor } from "./sku-decision-view-fake-door";
 
 interface StoreGrowthDashboardProps {
   seller: Seller;
@@ -51,6 +55,9 @@ function buildLinePath(points: SellerAnalyticsPoint[], accessor: (point: SellerA
 
 export function StoreGrowthDashboard({ seller, report }: StoreGrowthDashboardProps) {
   const sellerBadges = getSellerBadgeKinds(seller);
+  const shouldShowSkuDecisionView = isSkuDecisionViewEligibleSeller(seller);
+  const [isSkuDecisionExampleVisible, setSkuDecisionExampleVisible] = useState(false);
+  const skuDecisionSectionId = "sku-decision-view";
   const sellerProducts = useMemo(() => getProductsBySeller(seller.slug), [seller.slug]);
   const topProducts = useMemo(() => {
     const productMap = new Map(sellerProducts.map((product) => [product.id, product]));
@@ -102,6 +109,21 @@ export function StoreGrowthDashboard({ seller, report }: StoreGrowthDashboardPro
   const visitsPath = buildLinePath(report.points, (point) => point.visits);
   const revenuePath = buildLinePath(report.points, (point) => point.revenue);
 
+  function handleSkuDecisionHeroClick() {
+    trackSkuDecisionEvent("example_view_click", {
+      sellerId: seller.id,
+      sellerSlug: seller.slug,
+      offerVersion: SKU_DECISION_VIEW_OFFER.version,
+    });
+    setSkuDecisionExampleVisible(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById(skuDecisionSectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-14">
       <nav className="text-[11px] text-warm-gray mb-8 tracking-wide">
@@ -133,13 +155,43 @@ export function StoreGrowthDashboard({ seller, report }: StoreGrowthDashboardPro
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Link href={`/shops/${seller.slug}`} className="btn-cta-outline border-white text-white hover:bg-white hover:text-charcoal">
-                VIEW STOREFRONT
-              </Link>
-              <Link href="/collections/all" className="btn-cta bg-white text-charcoal hover:opacity-90">
-                EXPLORE MARKETPLACE
-              </Link>
+            <div className="flex flex-col gap-4 lg:w-[360px]">
+              {shouldShowSkuDecisionView ? (
+                <div className="rounded-[28px] border border-white/14 bg-white/8 p-4 text-white">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="mb-1 text-[10px] uppercase tracking-[0.18em] text-white/58">
+                        New platform service
+                      </p>
+                      <p className="text-[17px] font-light">{SKU_DECISION_VIEW_OFFER.name}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-white/18 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-white/74">
+                      {SKU_DECISION_VIEW_OFFER.priceMonthlyPln} PLN/mo
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-white/72">
+                    Check which SKUs still earn after returns before the next reorder.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSkuDecisionHeroClick}
+                    className="mt-4 inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-white underline underline-offset-4 transition-opacity hover:opacity-72"
+                  >
+                    <Eye className="size-4" aria-hidden="true" />
+                    See example
+                    <ArrowDown className="size-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap gap-3">
+                <Link href={`/shops/${seller.slug}`} className="btn-cta-outline border-white text-white hover:bg-white hover:text-charcoal">
+                  VIEW STOREFRONT
+                </Link>
+                <Link href="/collections/all" className="btn-cta bg-white text-charcoal hover:opacity-90">
+                  EXPLORE MARKETPLACE
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -160,6 +212,15 @@ export function StoreGrowthDashboard({ seller, report }: StoreGrowthDashboardPro
           </div>
         ))}
       </section>
+
+      {shouldShowSkuDecisionView ? (
+        <SkuDecisionViewFakeDoor
+          seller={seller}
+          isExampleVisible={isSkuDecisionExampleVisible}
+          onExampleVisibleChange={setSkuDecisionExampleVisible}
+          sectionId={skuDecisionSectionId}
+        />
+      ) : null}
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.9fr)] mt-8">
         <div className="rounded-[32px] bg-white p-6 md:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)]">
