@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HeartIcon, HeartFilledIcon } from "./icons";
+import posthog from "posthog-js";
 import { useWishlist } from "./wishlist-provider";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,9 @@ export function WishlistButton({ productId, className }: WishlistButtonProps) {
     e.stopPropagation();
     setAnimating(true);
     toggleWishlist(productId);
+    if (!wishlisted) {
+      posthog.capture("product_wishlisted", { product_id: productId });
+    }
     setTimeout(() => setAnimating(false), 300);
   }
 

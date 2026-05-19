@@ -1,3 +1,5 @@
+import posthog from "posthog-js";
+
 export type SkuDecisionEventName =
   | "sku_decision_tile_exposed"
   | "example_view_click"
@@ -64,6 +66,11 @@ export function trackSkuDecisionEvent(
     const nextEvents = [...readStoredEvents(), record].slice(-MAX_STORED_EVENTS);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextEvents));
     window.dispatchEvent(new CustomEvent(BROWSER_EVENT_NAME, { detail: record }));
+    posthog.capture(eventName, {
+      seller_id: payload.sellerId,
+      seller_slug: payload.sellerSlug,
+      offer_version: payload.offerVersion,
+    });
     return true;
   } catch {
     return false;

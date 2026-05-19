@@ -6,7 +6,7 @@ TEST: Fake door waliduje płatną intencję.
 
 ## **Co budujemy**
 
-W panelu 50 średnich/dużych sellerów pokazujemy kafelek „SKU Decision View” za 199 PLN/mies. Obietnica: „zobacz, które produkty naprawdę zarabiają po zwrotach, zanim domówisz towar albo kupisz kampanię”. Po kliknięciu seller widzi przykład insightu i dwa CTA.
+W panelu wszystkich sellerów pokazujemy kafelek „SKU Decision View” za 199 PLN/mies. Obietnica: „zobacz, które produkty naprawdę zarabiają po zwrotach, zanim domówisz towar albo kupisz kampanię”. Po kliknięciu seller widzi przykład insightu i dwa CTA. Wyniki oceniamy globalnie oraz w segmentach, bo mały sklep i duży seller mają inną gotowość do płacenia.
 
 ## **User flow**
 
@@ -17,11 +17,15 @@ W panelu 50 średnich/dużych sellerów pokazujemy kafelek „SKU Decision View�
 
 ## **Kryteria akceptacji**
 
-- Kafelek widzi 50 średnich lub dużych sellerów.
+- Kafelek widzą wszyscy sellerzy.
 - Widoczna jest cena 199 PLN/mies. i obietnica decyzji SKU.
 - Po kliknięciu seller widzi insight.
 - Mierzymy: `sku_decision_tile_exposed`, `example_view_click`, `access_request_click`, `pricing_conversation_opt_in`.
-- Sukces: min. 8% z 50 eksponowanych sellerów klika „zobacz przykład” (`example_view_click / sku_decision_tile_exposed`) oraz min. 5 sellerów klika „poproś o dostęp” albo zgadza się na rozmowę pricingową po zobaczeniu ceny.
+- Sukces globalny: 6-10% eksponowanych sellerów klika „zobacz przykład” (`example_view_click / sku_decision_tile_exposed`).
+- Sukces konwersji: 1,5-3% eksponowanych sellerów klika „poproś o dostęp” albo zgadza się na rozmowę pricingową (`access_request_click + pricing_conversation_opt_in`) po zobaczeniu ceny.
+- Sukces w segmencie średnich i dużych sellerów, np. 4000+ followersów: 10-15% CTR do przykładu oraz 3-5% opt-in do dostępu lub rozmowy.
+- Sukces jakościowy: minimum 20-30 jakościowych opt-inów z całej bazy sellerów, żeby mieć materiał do rozmów, segmentacji i decyzji o MVP.
+- Kryterium ochronne: eksperyment nie obniża zaangażowania w istniejący dashboard wzrostu i nie powoduje wyraźnej frustracji małych sellerów.
 
 ## **Czego NIE budujemy**
 

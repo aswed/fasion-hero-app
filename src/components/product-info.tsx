@@ -6,6 +6,7 @@ import type { Product, ProductColor } from "@/types";
 import { StarIcon } from "@/components/icons";
 import { ColorSwatches } from "@/components/color-swatches";
 import { SizeSelector } from "@/components/size-selector";
+import posthog from "posthog-js";
 import { useCart } from "@/components/cart-provider";
 import { WishlistButton } from "@/components/wishlist-button";
 import { getSellerById } from "@/data/sellers";
@@ -84,6 +85,14 @@ export function ProductInfo({ product }: ProductInfoProps) {
   function handleAddToCart() {
     if (!selectedSize) return;
     addItem(product, selectedColor, selectedSize);
+    posthog.capture("product_added_to_cart", {
+      product_id: product.id,
+      product_name: product.name,
+      price: product.price,
+      color: selectedColor.name,
+      size: selectedSize,
+      seller_id: product.sellerId,
+    });
   }
 
   return (

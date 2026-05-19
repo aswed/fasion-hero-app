@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HeartFilledIcon, HeartIcon } from "@/components/icons";
+import posthog from "posthog-js";
 import { useFollowedStores } from "@/components/followed-stores-provider";
 import { cn } from "@/lib/utils";
 import type { Seller } from "@/types";
@@ -24,6 +25,10 @@ export function FollowStoreButton({
   function handleClick() {
     setAnimating(true);
     toggleFollowedStore(seller.slug);
+    posthog.capture(isFollowing ? "store_unfollowed" : "store_followed", {
+      seller_slug: seller.slug,
+      seller_name: seller.name,
+    });
     window.setTimeout(() => setAnimating(false), 220);
   }
 

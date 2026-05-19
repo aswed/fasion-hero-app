@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 import { CloseIcon, SearchIcon } from "./icons";
 import { products } from "@/data/products";
 
@@ -17,6 +18,7 @@ function productGradient(hex: string): string {
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
@@ -64,7 +66,18 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                setQuery(value);
+                if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+                if (value.trim()) {
+                  searchTimerRef.current = setTimeout(() => {
+                    const q = value.toLowerCase();
+                    const count = products.filter((p) => p.name.toLowerCase().includes(q)).length;
+                    posthog.capture("product_searched", { query: value, result_count: count });
+                  }, 600);
+                }
+              }}
               placeholder="Search for shoes..."
               className="flex-1 text-base text-charcoal placeholder:text-warm-gray outline-none bg-transparent"
             />
@@ -86,7 +99,14 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       <Link
                         key={product.id}
                         href={`/products/${product.slug}`}
-                        onClick={onClose}
+                        onClick={() => {
+                          posthog.capture("search_result_clicked", {
+                            query,
+                            product_id: product.id,
+                            product_name: product.name,
+                          });
+                          onClose();
+                        }}
                         className="flex items-center gap-4 p-2 rounded hover:bg-cream transition-colors"
                       >
                         <div
